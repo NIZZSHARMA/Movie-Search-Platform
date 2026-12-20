@@ -7,3 +7,7 @@ export function getTitles(page = 1, pageSize = 10) {
 export function getTitleById(tconst) {
   return apiGet(`/api/titles/${tconst}`)
 }
+
+export function getTitleCredits(tconst, page = 1, pageSize = 10) {
+  return apiGet(`/api/titles/${tconst}/credits?page=${page}&pageSize=${pageSize}`)
+}

@@ -1,0 +1,9 @@
+import { apiGet } from './apiClient'
+
+export function getPersons(page = 1, pageSize = 10) {
+  return apiGet(`/api/persons?page=${page}&pageSize=${pageSize}`)
+}
+
+export function getPersonById(nconst) {
+  return apiGet(`/api/persons/${nconst}`)
+}
