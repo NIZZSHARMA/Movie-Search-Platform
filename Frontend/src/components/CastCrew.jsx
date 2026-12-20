@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { Table, Button, Alert, Spinner } from 'react-bootstrap'
 import { getTitleCredits } from '../api/titlesApi'
@@ -68,7 +69,11 @@ export default function CastCrew({ tconst }) {
                 <tbody>
                   {credits.map(credit => (
                     <tr key={credit.ordering}>
-                      <td>{credit.primaryName}</td>
+                      <td> 
+                        <Link to={`/persons/${credit.nconst}`}>
+                         {credit.primaryName} 
+                         </Link>
+                         </td>
                       <td>{credit.category}</td>
                       <td>{credit.job || 'N/A'}</td>
                       <td>{credit.characters || 'N/A'}</td>
