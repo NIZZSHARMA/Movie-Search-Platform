@@ -1,3 +1,4 @@
+import CastCrew from '../components/CastCrew'
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Container, Row, Col, Button, Alert, Spinner } from 'react-bootstrap'
@@ -75,6 +76,9 @@ export default function TitleDetailsPage() {
           </Col>
         </Row>
       )}
+      {!loading && !error && title && (
+     <CastCrew key={tconst} tconst={tconst} />
+    )}
     </Container>
   )
 }
