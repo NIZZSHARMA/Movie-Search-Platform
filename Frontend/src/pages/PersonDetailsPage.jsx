@@ -3,12 +3,24 @@ import { useParams, Link } from 'react-router-dom'
 import { Container, Button, Alert, Spinner } from 'react-bootstrap'
 import { getPersonById } from '../api/personsApi'
 import Filmography from '../components/Filmography'
+import {
+  getPersonBookmark,
+  addPersonBookmark,
+  removePersonBookmark
+} from '../api/bookmarksApi'
 
 export default function PersonDetailsPage() {
   const { nconst } = useParams()
   const [person, setPerson] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+
+  const user = JSON.parse(sessionStorage.getItem('user'))
+  const userId = user?.userId
+
+  const [bookmarked, setBookmarked] = useState(false)
+  const [bookmarkLoading, setBookmarkLoading] = useState(true)
+  const [bookmarkError, setBookmarkError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -35,10 +47,63 @@ export default function PersonDetailsPage() {
     }
   }, [nconst])
 
+  useEffect(() => {
+    if (!userId) return
+
+    let active = true
+
+    getPersonBookmark(userId, nconst)
+      .then(() => {
+        if (active) {
+          setBookmarked(true)
+          setBookmarkError('')
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setBookmarked(false)
+
+          if (error.message !== 'Request failed: 404') {
+            setBookmarkError(error.message)
+          } else {
+            setBookmarkError('')
+          }
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setBookmarkLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [userId, nconst])
+
+  async function handleBookmark() {
+    setBookmarkLoading(true)
+    setBookmarkError('')
+
+    try {
+      if (bookmarked) {
+        await removePersonBookmark(userId, nconst)
+        setBookmarked(false)
+      } else {
+        await addPersonBookmark(userId, nconst)
+        setBookmarked(true)
+      }
+    } catch (error) {
+      setBookmarkError(error.message)
+    } finally {
+      setBookmarkLoading(false)
+    }
+  }
+
   return (
     <Container className="py-4">
-      <Button as={Link} to="/" variant="secondary" className="mb-4">
-        Back to Titles
+      <Button as={Link} to="/persons" variant="secondary" className="mb-4">
+        Back to Persons
       </Button>
 
       {loading && <Spinner animation="border" role="status" />}
@@ -49,6 +114,25 @@ export default function PersonDetailsPage() {
         <div>
           <h1>{person.primaryName}</h1>
 
+          {userId && (
+            <Button
+              variant={bookmarked ? 'outline-danger' : 'primary'}
+              onClick={handleBookmark}
+              disabled={bookmarkLoading}
+              className="mb-3"
+            >
+              {bookmarkLoading
+                ? 'Loading...'
+                : bookmarked
+                  ? 'Remove Bookmark'
+                  : 'Add Bookmark'}
+            </Button>
+          )}
+
+          {bookmarkError && (
+            <Alert variant="danger">{bookmarkError}</Alert>
+          )}
+
           <p>
             <strong>Birth year:</strong> {person.birthYear ?? 'Unknown'}
           </p>
@@ -58,9 +142,10 @@ export default function PersonDetailsPage() {
           </p>
         </div>
       )}
+
       {!loading && !error && person && (
-      <Filmography key={nconst} nconst={nconst} />
-    )}
+        <Filmography key={nconst} nconst={nconst} />
+      )}
     </Container>
   )
 }
