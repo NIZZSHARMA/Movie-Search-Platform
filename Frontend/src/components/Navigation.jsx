@@ -10,13 +10,18 @@ export default function Navigation() {
         </Navbar.Brand>
 
         <Nav>
-          <Nav.Link as={Link} to="/">
-            Titles
-          </Nav.Link>
-          <Nav.Link as={Link} to="/persons">
-           Persons
-          </Nav.Link>
-        </Nav>
+  <Nav.Link as={Link} to="/">
+    Titles
+  </Nav.Link>
+
+  <Nav.Link as={Link} to="/persons">
+    Persons
+  </Nav.Link>
+
+  <Nav.Link as={Link} to="/login">
+    Login
+  </Nav.Link>
+  </Nav>
       </Container>
     </Navbar>
   )
