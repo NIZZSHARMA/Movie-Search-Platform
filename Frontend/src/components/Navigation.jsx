@@ -9,7 +9,7 @@ export default function Navigation() {
           Movie Search Platform
         </Navbar.Brand>
 
-        <Nav>
+       <Nav>
   <Nav.Link as={Link} to="/">
     Titles
   </Nav.Link>
@@ -20,6 +20,10 @@ export default function Navigation() {
 
   <Nav.Link as={Link} to="/login">
     Login
+  </Nav.Link>
+
+  <Nav.Link as={Link} to="/register">
+    Register
   </Nav.Link>
   </Nav>
       </Container>
