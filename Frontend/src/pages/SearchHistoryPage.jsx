@@ -1,11 +1,32 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Container, Table, Button, Alert, Spinner } from 'react-bootstrap'
-import {
-  getSearchHistory,
-  deleteSearchHistory,
-  clearSearchHistory
-} from '../api/searchHistoryApi'
+import { getSearchHistory,deleteSearchHistory,clearSearchHistory} from '../api/searchHistoryApi'
+
+function formatQuery(queryText) {
+  try {
+    const query = JSON.parse(queryText)
+
+    if (query?.search_type === 'structured') {
+      const fields = []
+
+      if (query.title) fields.push(`Title: ${query.title}`)
+      if (query.plot) fields.push(`Plot: ${query.plot}`)
+      if (query.character) fields.push(`Character: ${query.character}`)
+      if (query.person_name) fields.push(`Person: ${query.person_name}`)
+
+      return `Structured Search: ${fields.join(', ')}`
+    }
+
+    if (query?.search_type === 'name') {
+      return `Person Search: ${query.query}`
+    }
+
+    return queryText
+  } catch {
+    return queryText
+  }
+}
 
 export default function SearchHistoryPage() {
   const user = JSON.parse(sessionStorage.getItem('user'))
@@ -136,7 +157,7 @@ export default function SearchHistoryPage() {
                 <tbody>
                   {history.map(item => (
                     <tr key={item.searchId}>
-                      <td>{item.queryText}</td>
+                      <td>{formatQuery(item.queryText)}</td>
                       <td>
                         {new Date(item.performedAt).toLocaleString()}
                       </td>
