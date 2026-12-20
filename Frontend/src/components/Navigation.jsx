@@ -45,6 +45,10 @@ export default function Navigation() {
   My Ratings
 </Nav.Link>
 
+<Nav.Link as={Link} to="/search-history">
+  Search History
+</Nav.Link>
+
     <Navbar.Text className="me-3">
       Welcome, {user.username}
     </Navbar.Text>
