@@ -100,7 +100,7 @@ export default function SearchPage() {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Year</th>
+                
               </tr>
             </thead>
 
@@ -118,12 +118,7 @@ export default function SearchPage() {
                       </Link>
                     )}
                   </td>
-
-                  <td>
-                    {resultType === 'titles'
-                      ? item.startYear ?? 'N/A'
-                      : item.birthYear ?? 'N/A'}
-                  </td>
+                 
                 </tr>
               ))}
             </tbody>
