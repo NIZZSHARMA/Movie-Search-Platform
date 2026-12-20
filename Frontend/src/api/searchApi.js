@@ -11,3 +11,16 @@ export function searchPersons(query, page = 1, pageSize = 10) {
     `/api/search/persons?query=${encodeURIComponent(query)}&page=${page}&pageSize=${pageSize}`
   )
 }
+
+export function searchStructured(
+  title,
+  plot,
+  character,
+  personName,
+  page = 1,
+  pageSize = 10
+) {
+  return apiGet(
+    `/api/search/structured?title=${encodeURIComponent(title)}&plot=${encodeURIComponent(plot)}&character=${encodeURIComponent(character)}&personName=${encodeURIComponent(personName)}&page=${page}&pageSize=${pageSize}`
+  )
+}
