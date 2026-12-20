@@ -36,10 +36,14 @@ export default function Navigation() {
           </Nav.Link>
 
           {isLoggedIn ? (
-            <>
-              <Navbar.Text className="me-3">
-                Welcome, {user.username}
-              </Navbar.Text>
+  <>
+    <Nav.Link as={Link} to="/bookmarks">
+      My Bookmarks
+    </Nav.Link>
+
+    <Navbar.Text className="me-3">
+      Welcome, {user.username}
+    </Navbar.Text>
 
               <Nav.Link as="button" onClick={handleLogout}>
                 Logout
