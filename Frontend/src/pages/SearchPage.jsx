@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { Container, Form, Button, Table, Alert, Spinner } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
-import { searchTitles, searchPersons } from '../api/searchApi'
+import { searchTitles, searchPersons,searchStructured } from '../api/searchApi'
 
 export default function SearchPage() {
   const [query, setQuery] = useState('')
+  const [title, setTitle] = useState('')
+  const [plot, setPlot] = useState('')
+  const [character, setCharacter] = useState('')
+  const [personName, setPersonName] = useState('')
   const [searchType, setSearchType] = useState('titles')
   const [resultType, setResultType] = useState('titles')
   const [submittedQuery, setSubmittedQuery] = useState('')
@@ -16,37 +20,67 @@ export default function SearchPage() {
   const [searched, setSearched] = useState(false)
 
   async function loadResults(keyword, type, pageNumber) {
-    setLoading(true)
-    setError('')
+  setLoading(true)
+  setError('')
 
-    try {
-      const data = type === 'titles'
-        ? await searchTitles(keyword, pageNumber)
-        : await searchPersons(keyword, pageNumber)
+  try {
+    let data
 
-      setResults(data.items)
-      setPage(data.page)
-      setTotalPages(data.totalPages)
-      setResultType(type)
-      setSubmittedQuery(keyword)
-      setSearched(true)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
+    if (type === 'structured') {
+      data = await searchStructured(
+        keyword.title,
+        keyword.plot,
+        keyword.character,
+        keyword.personName,
+        pageNumber
+      )
+    } else if (type === 'titles') {
+      data = await searchTitles(keyword, pageNumber)
+    } else {
+      data = await searchPersons(keyword, pageNumber)
     }
+
+    setResults(data.items)
+    setPage(data.page)
+    setTotalPages(data.totalPages)
+    setResultType(type)
+    setSubmittedQuery(keyword)
+    setSearched(true)
+  } catch (err) {
+    setError(err.message)
+  } finally {
+    setLoading(false)
   }
+}
 
   function handleSearch(event) {
-    event.preventDefault()
+  event.preventDefault()
 
-    if (!query.trim()) {
-      setError('Please enter a search keyword.')
+  if (searchType === 'structured') {
+    const filters = {
+      title: title.trim(),
+      plot: plot.trim(),
+      character: character.trim(),
+      personName: personName.trim()
+    }
+
+    if (!filters.title && !filters.plot &&
+        !filters.character && !filters.personName) {
+      setError('Please enter at least one search field.')
       return
     }
 
-    loadResults(query.trim(), searchType, 1)
+    loadResults(filters, searchType, 1)
+    return
   }
+
+  if (!query.trim()) {
+    setError('Please enter a search keyword.')
+    return
+  }
+
+  loadResults(query.trim(), searchType, 1)
+}
 
   return (
     <Container className="mt-4">
@@ -61,19 +95,60 @@ export default function SearchPage() {
           >
             <option value="titles">Titles</option>
             <option value="persons">Persons</option>
+            <option value="structured">Structured Search</option>
           </Form.Select>
         </Form.Group>
 
-        <Form.Group className="mb-3">
-          <Form.Label>Keyword</Form.Label>
-          <Form.Control
-            type="text"
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-            placeholder="Enter a search keyword"
-            required
-          />
-        </Form.Group>
+        {searchType === 'structured' ? (
+  <>
+    <Form.Group className="mb-3">
+      <Form.Label>Title</Form.Label>
+      <Form.Control
+        type="text"
+        value={title}
+        onChange={event => setTitle(event.target.value)}
+      />
+    </Form.Group>
+
+    <Form.Group className="mb-3">
+      <Form.Label>Plot</Form.Label>
+      <Form.Control
+        type="text"
+        value={plot}
+        onChange={event => setPlot(event.target.value)}
+      />
+    </Form.Group>
+
+    <Form.Group className="mb-3">
+      <Form.Label>Character</Form.Label>
+      <Form.Control
+        type="text"
+        value={character}
+        onChange={event => setCharacter(event.target.value)}
+      />
+    </Form.Group>
+
+    <Form.Group className="mb-3">
+      <Form.Label>Person Name</Form.Label>
+      <Form.Control
+        type="text"
+        value={personName}
+        onChange={event => setPersonName(event.target.value)}
+      />
+       </Form.Group>
+       </>
+         ) : (
+         <Form.Group className="mb-3">
+         <Form.Label>Keyword</Form.Label>
+        <Form.Control
+      type="text"
+      value={query}
+      onChange={event => setQuery(event.target.value)}
+      placeholder="Enter a search keyword"
+      required
+    />
+  </Form.Group>
+)}
 
         <Button type="submit" disabled={loading}>
           Search
@@ -106,9 +181,9 @@ export default function SearchPage() {
 
             <tbody>
               {results.map(item => (
-                <tr key={resultType === 'titles' ? item.tconst : item.nconst}>
+                <tr key={resultType !== 'persons' ? item.tconst : item.nconst}>
                   <td>
-                    {resultType === 'titles' ? (
+                    {resultType !== 'persons' ? (
                       <Link to={`/titles/${item.tconst}`}>
                         {item.primaryTitle}
                       </Link>
