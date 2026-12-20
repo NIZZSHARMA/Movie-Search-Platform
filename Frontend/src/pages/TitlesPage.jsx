@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { Container, Row, Col, Card, Button, Alert, Spinner } from 'react-bootstrap'
 import { getTitles } from '../api/titlesApi'
@@ -63,6 +64,9 @@ export default function TitlesPage() {
                     <Card.Text>
                       Type: {title.titleType}
                     </Card.Text>
+                    <Button as={Link} to={`/titles/${title.tconst}`}>
+                     View Details
+                    </Button>
                   </Card.Body>
                 </Card>
               </Col>
