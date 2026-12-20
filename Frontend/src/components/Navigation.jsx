@@ -31,6 +31,10 @@ export default function Navigation() {
             Persons
           </Nav.Link>
 
+          <Nav.Link as={Link} to="/search">
+            Search
+          </Nav.Link>
+
           {isLoggedIn ? (
             <>
               <Navbar.Text className="me-3">
