@@ -3,6 +3,7 @@ import Navigation from './components/Navigation'
 import TitlesPage from './pages/TitlesPage'
 import TitleDetailsPage from './pages/TitleDetailsPage'
 import PersonDetailsPage from './pages/PersonDetailsPage'
+import PersonsPage from './pages/PersonsPage'
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route path="/" element={<TitlesPage />} />
         <Route path="/titles/:tconst" element={<TitleDetailsPage />} />
         <Route path="/persons/:nconst" element={<PersonDetailsPage />}/>
+        <Route path="/persons" element={<PersonsPage />} />
       </Routes>
     </>
   )

@@ -13,6 +13,9 @@ export default function Navigation() {
           <Nav.Link as={Link} to="/">
             Titles
           </Nav.Link>
+          <Nav.Link as={Link} to="/persons">
+           Persons
+          </Nav.Link>
         </Nav>
       </Container>
     </Navbar>
