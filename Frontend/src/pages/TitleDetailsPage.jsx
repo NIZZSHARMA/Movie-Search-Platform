@@ -3,11 +3,8 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Container, Row, Col, Button, Alert, Spinner } from 'react-bootstrap'
 import { getTitleById } from '../api/titlesApi'
-import {
-    getTitleBookmark,
-    addTitleBookmark,
-    removeTitleBookmark
-} from '../api/bookmarksApi'
+import { getTitleBookmark,addTitleBookmark, removeTitleBookmark} from '../api/bookmarksApi'
+import UserRating from '../components/UserRating'
 
 export default function TitleDetailsPage() {
     const { tconst } = useParams()
@@ -155,6 +152,13 @@ export default function TitleDetailsPage() {
 
                         <h4>Plot</h4>
                         <p>{title.plot || 'Plot not available'}</p>
+                        {userId && (
+                        <UserRating
+                        key={`${userId}-${tconst}`}
+                         userId={userId}
+                          tconst={tconst}
+                         />
+                        )}
                     </Col>
                 </Row>
             )}
