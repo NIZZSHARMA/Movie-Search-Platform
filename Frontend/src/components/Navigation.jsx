@@ -41,6 +41,10 @@ export default function Navigation() {
       My Bookmarks
     </Nav.Link>
 
+    <Nav.Link as={Link} to="/ratings">
+  My Ratings
+</Nav.Link>
+
     <Navbar.Text className="me-3">
       Welcome, {user.username}
     </Navbar.Text>
