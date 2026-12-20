@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Container, Button, Alert, Spinner } from 'react-bootstrap'
 import { getPersonById } from '../api/personsApi'
+import Filmography from '../components/Filmography'
 
 export default function PersonDetailsPage() {
   const { nconst } = useParams()
@@ -57,6 +58,9 @@ export default function PersonDetailsPage() {
           </p>
         </div>
       )}
+      {!loading && !error && person && (
+      <Filmography key={nconst} nconst={nconst} />
+    )}
     </Container>
   )
 }
