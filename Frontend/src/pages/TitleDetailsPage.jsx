@@ -147,7 +147,7 @@ export default function TitleDetailsPage() {
                         <p><strong>End year:</strong> {title.endYear ?? 'N/A'}</p>
                         <p><strong>Runtime:</strong> {title.runtimeMinutes ?? 'Unknown'} minutes</p>
                         <p><strong>Genres:</strong> {title.genres?.join(', ') || 'Unknown'}</p>
-                        <p><strong>IMDb rating:</strong> {title.averageRating ?? 'Not rated'} / 10</p>
+                        <p><strong>IMDb rating:</strong> {title.averageRating?.toFixed(1) ?? 'Not rated'} / 10</p>
                         <p><strong>Votes:</strong> {title.numVotes ?? 'N/A'}</p>
 
                         <h4>Plot</h4>
