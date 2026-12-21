@@ -5,6 +5,8 @@ import { Container, Row, Col, Button, Alert, Spinner } from 'react-bootstrap'
 import { getTitleById } from '../api/titlesApi'
 import { getTitleBookmark,addTitleBookmark, removeTitleBookmark} from '../api/bookmarksApi'
 import UserRating from '../components/UserRating'
+import PopularActors from '../components/PopularActors'
+import SimilarTitles from '../components/SimilarTitles'
 
 export default function TitleDetailsPage() {
     const { tconst } = useParams()
@@ -162,8 +164,25 @@ export default function TitleDetailsPage() {
                     </Col>
                 </Row>
             )}
+                       {!loading && !error && title && (
+                <CastCrew
+                    key={`cast-${tconst}`}
+                    tconst={tconst}
+                />
+            )}
+
             {!loading && !error && title && (
-                <CastCrew key={tconst} tconst={tconst} />
+                <PopularActors
+                    key={`actors-${tconst}`}
+                    tconst={tconst}
+                />
+            )}
+
+            {!loading && !error && title && (
+                <SimilarTitles
+                    key={`similar-${tconst}`}
+                    tconst={tconst}
+                />
             )}
         </Container>
     )

@@ -11,3 +11,10 @@ export function getTitleById(tconst) {
 export function getTitleCredits(tconst, page = 1, pageSize = 10) {
   return apiGet(`/api/titles/${tconst}/credits?page=${page}&pageSize=${pageSize}`)
 }
+export function getPopularActors(tconst) {
+  return apiGet(`/api/titles/${tconst}/popular-actors`)
+}
+
+export function getSimilarTitles(tconst, limit = 10) {
+  return apiGet(`/api/titles/${tconst}/similar?limit=${limit}`)
+}
