@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { Container, Form, Button, Table, Alert, Spinner } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
-import {searchTitles, searchPersons, searchStructured,searchExactMatch,searchBestMatch} from '../api/searchApi'
+import {
+  searchTitles,
+  searchPersons,
+  searchStructured,
+  searchExactMatch,
+  searchBestMatch,
+  searchWordToWords
+} from '../api/searchApi'
 
 export default function SearchPage() {
   const [query, setQuery] = useState('')
@@ -25,6 +32,17 @@ export default function SearchPage() {
 
   try {
     let data
+    if (type === 'word-to-words') {
+  data = await searchWordToWords(keyword)
+
+  setResults(data)
+  setPage(1)
+  setTotalPages(1)
+  setResultType(type)
+  setSubmittedQuery(keyword)
+  setSearched(true)
+  return
+}
 
     if (type === 'structured') {
       data = await searchStructured(
@@ -101,6 +119,7 @@ export default function SearchPage() {
             <option value="persons">Persons</option>
             <option value="structured">Structured Search</option>
             <option value="exact-match">Exact Match</option>
+            <option value="word-to-words">Word-to-Words</option>
 <option value="best-match">Best Match</option>
           </Form.Select>
         </Form.Group>
@@ -176,60 +195,83 @@ export default function SearchPage() {
       )}
 
       {!loading && !error && results.length > 0 && (
-        <>
-          <Table striped bordered hover responsive className="mt-4">
-            <thead>
-              <tr>
-                <th>Name</th>
-                {resultType === 'best-match' && <th>Match Count</th>}
+  <>
+    {resultType === 'word-to-words' ? (
+      <Table striped bordered hover responsive className="mt-4">
+        <thead>
+          <tr>
+            <th>Word</th>
+            <th>Frequency</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {results.map(item => (
+            <tr key={item.word}>
+              <td>{item.word}</td>
+              <td>{item.frequency}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    ) : (
+      <>
+        <Table striped bordered hover responsive className="mt-4">
+          <thead>
+            <tr>
+              <th>Name</th>
+              {resultType === 'best-match' && <th>Match Count</th>}
+            </tr>
+          </thead>
+
+          <tbody>
+            {results.map(item => (
+              <tr key={resultType !== 'persons' ? item.tconst : item.nconst}>
+                <td>
+                  {resultType !== 'persons' ? (
+                    <Link to={`/titles/${item.tconst}`}>
+                      {item.primaryTitle}
+                    </Link>
+                  ) : (
+                    <Link to={`/persons/${item.nconst}`}>
+                      {item.primaryName}
+                    </Link>
+                  )}
+                </td>
+
+                {resultType === 'best-match' && (
+                  <td>{item.matchCount}</td>
+                )}
               </tr>
-            </thead>
+            ))}
+          </tbody>
+        </Table>
 
-            <tbody>
-              {results.map(item => (
-                <tr key={resultType !== 'persons' ? item.tconst : item.nconst}>
-                  <td>
-                    {resultType !== 'persons' ? (
-                      <Link to={`/titles/${item.tconst}`}>
-                        {item.primaryTitle}
-                      </Link>
-                    ) : (
-                      <Link to={`/persons/${item.nconst}`}>
-                        {item.primaryName}
-                      </Link>
-                    )}
-                  </td>
-                 {resultType === 'best-match' && (
-  <td>{item.matchCount}</td>
+        <div className="d-flex justify-content-between align-items-center">
+          <Button
+            disabled={page <= 1}
+            onClick={() =>
+              loadResults(submittedQuery, resultType, page - 1)
+            }
+          >
+            Previous
+          </Button>
+
+          <span>Page {page} of {totalPages}</span>
+
+          <Button
+            disabled={page >= totalPages}
+            onClick={() =>
+              loadResults(submittedQuery, resultType, page + 1)
+            }
+          >
+            Next
+          </Button>
+        </div>
+      </>
+    )}
+  </>
 )}
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-
-          <div className="d-flex justify-content-between align-items-center">
-            <Button
-              disabled={page <= 1}
-              onClick={() =>
-                loadResults(submittedQuery, resultType, page - 1)
-              }
-            >
-              Previous
-            </Button>
-
-            <span>Page {page} of {totalPages}</span>
-
-            <Button
-              disabled={page >= totalPages}
-              onClick={() =>
-                loadResults(submittedQuery, resultType, page + 1)
-              }
-            >
-              Next
-            </Button>
-          </div>
-        </>
-      )}
     </Container>
   )
 }

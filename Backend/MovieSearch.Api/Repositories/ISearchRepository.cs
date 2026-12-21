@@ -1,3 +1,4 @@
+using MovieSearch.Api.Models;
 using MovieSearch.Api.Dtos;
 
 namespace MovieSearch.Api.Repositories;
@@ -27,15 +28,21 @@ public interface ISearchRepository
         int offset,
         int pageSize,
         CancellationToken cancellationToken = default);
-        Task<List<SearchResultRow>> SearchExactMatchAsync(
-    string[] words,
-    int offset,
-    int pageSize,
-    CancellationToken cancellationToken = default);
 
-Task<List<SearchResultRow>> SearchBestMatchAsync(
-    string[] words,
-    int offset,
-    int pageSize,
-    CancellationToken cancellationToken = default);
+    Task<List<SearchResultRow>> SearchExactMatchAsync(
+        string[] words,
+        int offset,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
+    Task<List<SearchResultRow>> SearchBestMatchAsync(
+        string[] words,
+        int offset,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
+    Task<List<PersonWordRow>> SearchWordToWordsAsync(
+        string[] words,
+        int limit,
+        CancellationToken cancellationToken = default);
 }

@@ -1,3 +1,4 @@
+using MovieSearch.Api.Models;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using MovieSearch.Api.Data;
@@ -115,7 +116,21 @@ public class SearchRepository : ISearchRepository
         return ReadPageAsync(
             source, offset, pageSize, cancellationToken);
     }
-
+public Task<List<PersonWordRow>> SearchWordToWordsAsync(
+    string[] words,
+    int limit,
+    CancellationToken cancellationToken = default)
+{
+    return _context.Database
+        .SqlQuery<PersonWordRow>($"""
+            SELECT
+                word AS "Word",
+                frequency AS "Frequency"
+            FROM movie.word_to_words({words}, {limit})
+            ORDER BY frequency DESC, word COLLATE "C"
+            """)
+        .ToListAsync(cancellationToken);
+}
     private Task<List<SearchResultRow>> ReadPageAsync(
         FormattableString source,
         int offset,

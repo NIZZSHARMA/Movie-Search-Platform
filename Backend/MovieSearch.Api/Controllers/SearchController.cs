@@ -83,6 +83,51 @@ public Task<IActionResult> SearchBestMatch(
         "best-match", query, null, null, null, null,
         page, pageSize, cancellationToken);
 }
+    [HttpGet("word-to-words")]
+public async Task<IActionResult> SearchWordToWords(
+    [FromQuery] string? query,
+    [FromQuery] int limit = 10,
+    CancellationToken cancellationToken = default)
+{
+    if (!long.TryParse(
+        User.FindFirst("sub")?.Value,
+        NumberStyles.None,
+        CultureInfo.InvariantCulture,
+        out var userId))
+    {
+        return Unauthorized();
+    }
+
+    if (string.IsNullOrWhiteSpace(query))
+    {
+        return BadRequest(new
+        {
+            message = "Search text is required."
+        });
+    }
+
+    if (limit < 1 || limit > 100)
+    {
+        return BadRequest(new
+        {
+            message = "Limit must be between 1 and 100."
+        });
+    }
+
+    if (await _users.GetByIdAsync(
+        userId, cancellationToken) is null)
+    {
+        return Unauthorized();
+    }
+
+    var words = query.Split(
+        ' ', StringSplitOptions.RemoveEmptyEntries);
+
+    var results = await _search.SearchWordToWordsAsync(
+        words, limit, cancellationToken);
+
+    return Ok(results);
+}
     private async Task<IActionResult> ExecuteSearchAsync(
         string kind,
         string? query,

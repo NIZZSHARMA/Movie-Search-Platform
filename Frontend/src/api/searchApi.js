@@ -36,3 +36,8 @@ export function searchBestMatch(query, page = 1, pageSize = 10) {
     `/api/search/best-match?query=${encodeURIComponent(query)}&page=${page}&pageSize=${pageSize}`
   )
 }
+export function searchWordToWords(query, limit = 10) {
+  return apiGet(
+    `/api/search/word-to-words?query=${encodeURIComponent(query)}&limit=${limit}`
+  )
+}
