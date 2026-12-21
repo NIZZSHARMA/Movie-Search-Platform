@@ -9,4 +9,6 @@ public class SearchResultRow
     public string? Plot { get; set; }
 
     public long TotalCount { get; set; }
+
+    public long? MatchCount { get; set; }
 }

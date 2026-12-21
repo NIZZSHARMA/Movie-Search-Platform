@@ -25,7 +25,8 @@ public class SearchRepository : ISearchRepository
             SELECT
                 tconst AS "Id",
                 primary_title AS "Name",
-                plot AS "Plot"
+                plot AS "Plot",
+                NULL::bigint AS "MatchCount"
             FROM movie.string_search({userId}, {query})
             """;
 
@@ -44,7 +45,8 @@ public class SearchRepository : ISearchRepository
             SELECT
                 nconst AS "Id",
                 primary_name AS "Name",
-                NULL::text AS "Plot"
+                NULL::text AS "Plot",
+                NULL::bigint AS "MatchCount"
             FROM movie.name_search({userId}, {query})
             """;
 
@@ -66,9 +68,48 @@ public class SearchRepository : ISearchRepository
             SELECT
                 tconst AS "Id",
                 primary_title AS "Name",
-                NULL::text AS "Plot"
+                NULL::text AS "Plot",
+                NULL::bigint AS "MatchCount"
             FROM movie.structured_string_search(
                 {userId}, {title}, {plot}, {character}, {personName})
+            """;
+
+        return ReadPageAsync(
+            source, offset, pageSize, cancellationToken);
+    }
+
+    public Task<List<SearchResultRow>> SearchExactMatchAsync(
+        string[] words,
+        int offset,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        FormattableString source = $"""
+            SELECT
+                tconst AS "Id",
+                primary_title AS "Name",
+                NULL::text AS "Plot",
+                NULL::bigint AS "MatchCount"
+            FROM movie.exact_match({words})
+            """;
+
+        return ReadPageAsync(
+            source, offset, pageSize, cancellationToken);
+    }
+
+    public Task<List<SearchResultRow>> SearchBestMatchAsync(
+        string[] words,
+        int offset,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        FormattableString source = $"""
+            SELECT
+                tconst AS "Id",
+                primary_title AS "Name",
+                NULL::text AS "Plot",
+                match_count AS "MatchCount"
+            FROM movie.best_match({words})
             """;
 
         return ReadPageAsync(
@@ -91,12 +132,12 @@ public class SearchRepository : ISearchRepository
         var sql = """
             WITH results AS MATERIALIZED (
             """ + source.Format + """
-            
+
             ),
             page AS (
                 SELECT *
                 FROM results
-                ORDER BY "Id"
+                ORDER BY "MatchCount" DESC NULLS LAST, "Id"
                 OFFSET {
             """ + offsetIndex + "} LIMIT {" + sizeIndex + """
             }
@@ -105,13 +146,14 @@ public class SearchRepository : ISearchRepository
                 page."Id",
                 page."Name",
                 page."Plot",
+                page."MatchCount",
                 totals."TotalCount"
             FROM (
                 SELECT COUNT(*) AS "TotalCount"
                 FROM results
             ) AS totals
             LEFT JOIN page ON TRUE
-            ORDER BY page."Id"
+            ORDER BY page."MatchCount" DESC NULLS LAST, page."Id"
             """;
 
         var command = FormattableStringFactory.Create(

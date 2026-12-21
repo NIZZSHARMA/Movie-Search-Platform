@@ -24,3 +24,15 @@ export function searchStructured(
     `/api/search/structured?title=${encodeURIComponent(title)}&plot=${encodeURIComponent(plot)}&character=${encodeURIComponent(character)}&personName=${encodeURIComponent(personName)}&page=${page}&pageSize=${pageSize}`
   )
 }
+
+export function searchExactMatch(query, page = 1, pageSize = 10) {
+  return apiGet(
+    `/api/search/exact-match?query=${encodeURIComponent(query)}&page=${page}&pageSize=${pageSize}`
+  )
+}
+
+export function searchBestMatch(query, page = 1, pageSize = 10) {
+  return apiGet(
+    `/api/search/best-match?query=${encodeURIComponent(query)}&page=${page}&pageSize=${pageSize}`
+  )
+}

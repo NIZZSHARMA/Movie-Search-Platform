@@ -60,7 +60,29 @@ public class SearchController : ControllerBase
             "structured", null, title, plot, character, personName,
             page, pageSize, cancellationToken);
     }
+    [HttpGet("exact-match")]
+public Task<IActionResult> SearchExactMatch(
+    [FromQuery] string? query,
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 10,
+    CancellationToken cancellationToken = default)
+{
+    return ExecuteSearchAsync(
+        "exact-match", query, null, null, null, null,
+        page, pageSize, cancellationToken);
+}
 
+[HttpGet("best-match")]
+public Task<IActionResult> SearchBestMatch(
+    [FromQuery] string? query,
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 10,
+    CancellationToken cancellationToken = default)
+{
+    return ExecuteSearchAsync(
+        "best-match", query, null, null, null, null,
+        page, pageSize, cancellationToken);
+}
     private async Task<IActionResult> ExecuteSearchAsync(
         string kind,
         string? query,
@@ -150,12 +172,30 @@ public class SearchController : ControllerBase
                 userId, title, plot, character, personName,
                 (int)offset, pageSize, cancellationToken);
         }
-        else
-        {
-            rows = await _search.SearchTitlesAsync(
-                userId, query, (int)offset,
-                pageSize, cancellationToken);
-        }
+        else if (kind == "exact-match")
+{
+    var words = query.Split(
+        ' ', StringSplitOptions.RemoveEmptyEntries);
+
+    rows = await _search.SearchExactMatchAsync(
+        words, (int)offset,
+        pageSize, cancellationToken);
+}
+else if (kind == "best-match")
+{
+    var words = query.Split(
+        ' ', StringSplitOptions.RemoveEmptyEntries);
+
+    rows = await _search.SearchBestMatchAsync(
+        words, (int)offset,
+        pageSize, cancellationToken);
+}
+else
+{
+    rows = await _search.SearchTitlesAsync(
+        userId, query, (int)offset,
+        pageSize, cancellationToken);
+}
 
         var totalCount = rows.FirstOrDefault()?.TotalCount ?? 0;
         var totalPages = (long)Math.Ceiling(
@@ -185,10 +225,14 @@ public class SearchController : ControllerBase
             }
 
             return Url.Action(
-                kind == "persons"
-                    ? nameof(SearchPersons)
-                    : nameof(SearchTitles),
-                new { query, page = targetPage, pageSize });
+    kind switch
+    {
+        "persons" => nameof(SearchPersons),
+        "exact-match" => nameof(SearchExactMatch),
+        "best-match" => nameof(SearchBestMatch),
+        _ => nameof(SearchTitles)
+    },
+    new { query, page = targetPage, pageSize });
         }
 
         return Ok(new
@@ -231,7 +275,8 @@ public class SearchController : ControllerBase
                 new { tconst = row.Id }),
             tconst = row.Id,
             primaryTitle = row.Name,
-            plot = row.Plot
+            plot = row.Plot,
+matchCount = row.MatchCount
         };
     }
 }

@@ -27,4 +27,15 @@ public interface ISearchRepository
         int offset,
         int pageSize,
         CancellationToken cancellationToken = default);
+        Task<List<SearchResultRow>> SearchExactMatchAsync(
+    string[] words,
+    int offset,
+    int pageSize,
+    CancellationToken cancellationToken = default);
+
+Task<List<SearchResultRow>> SearchBestMatchAsync(
+    string[] words,
+    int offset,
+    int pageSize,
+    CancellationToken cancellationToken = default);
 }

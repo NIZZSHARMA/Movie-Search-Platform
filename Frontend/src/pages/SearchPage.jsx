@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Container, Form, Button, Table, Alert, Spinner } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
-import { searchTitles, searchPersons,searchStructured } from '../api/searchApi'
+import {searchTitles, searchPersons, searchStructured,searchExactMatch,searchBestMatch} from '../api/searchApi'
 
 export default function SearchPage() {
   const [query, setQuery] = useState('')
@@ -35,10 +35,14 @@ export default function SearchPage() {
         pageNumber
       )
     } else if (type === 'titles') {
-      data = await searchTitles(keyword, pageNumber)
-    } else {
-      data = await searchPersons(keyword, pageNumber)
-    }
+  data = await searchTitles(keyword, pageNumber)
+} else if (type === 'exact-match') {
+  data = await searchExactMatch(keyword, pageNumber)
+} else if (type === 'best-match') {
+  data = await searchBestMatch(keyword, pageNumber)
+} else {
+  data = await searchPersons(keyword, pageNumber)
+}
 
     setResults(data.items)
     setPage(data.page)
@@ -96,6 +100,8 @@ export default function SearchPage() {
             <option value="titles">Titles</option>
             <option value="persons">Persons</option>
             <option value="structured">Structured Search</option>
+            <option value="exact-match">Exact Match</option>
+<option value="best-match">Best Match</option>
           </Form.Select>
         </Form.Group>
 
@@ -175,7 +181,7 @@ export default function SearchPage() {
             <thead>
               <tr>
                 <th>Name</th>
-                
+                {resultType === 'best-match' && <th>Match Count</th>}
               </tr>
             </thead>
 
@@ -193,7 +199,9 @@ export default function SearchPage() {
                       </Link>
                     )}
                   </td>
-                 
+                 {resultType === 'best-match' && (
+  <td>{item.matchCount}</td>
+)}
                 </tr>
               ))}
             </tbody>
