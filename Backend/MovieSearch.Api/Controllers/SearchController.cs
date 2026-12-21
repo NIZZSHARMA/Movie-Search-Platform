@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MovieSearch.Api.Dtos;
 using MovieSearch.Api.Repositories;
+using System.Text.Json;
 
 namespace MovieSearch.Api.Controllers;
 
@@ -12,15 +13,18 @@ namespace MovieSearch.Api.Controllers;
 public class SearchController : ControllerBase
 {
     private readonly ISearchRepository _search;
-    private readonly IUserRepository _users;
+private readonly IUserRepository _users;
+private readonly ISearchHistoryRepository _history;
 
-    public SearchController(
-        ISearchRepository search,
-        IUserRepository users)
-    {
-        _search = search;
-        _users = users;
-    }
+public SearchController(
+    ISearchRepository search,
+    IUserRepository users,
+    ISearchHistoryRepository history)
+{
+    _search = search;
+    _users = users;
+    _history = history;
+}
 
     [HttpGet("titles")]
     public Task<IActionResult> SearchTitles(
@@ -124,9 +128,18 @@ public async Task<IActionResult> SearchWordToWords(
         ' ', StringSplitOptions.RemoveEmptyEntries);
 
     var results = await _search.SearchWordToWordsAsync(
-        words, limit, cancellationToken);
+    words, limit, cancellationToken);
 
-    return Ok(results);
+var queryText = JsonSerializer.Serialize(new
+{
+    search_type = "word-to-words",
+    query = query.Trim()
+});
+
+await _history.AddAsync(
+    userId, queryText, cancellationToken);
+
+return Ok(results);
 }
     private async Task<IActionResult> ExecuteSearchAsync(
         string kind,
@@ -241,7 +254,17 @@ else
         userId, query, (int)offset,
         pageSize, cancellationToken);
 }
+if (kind == "exact-match" || kind == "best-match")
+{
+    var queryText = JsonSerializer.Serialize(new
+    {
+        search_type = kind,
+        query
+    });
 
+    await _history.AddAsync(
+        userId, queryText, cancellationToken);
+}
         var totalCount = rows.FirstOrDefault()?.TotalCount ?? 0;
         var totalPages = (long)Math.Ceiling(
             totalCount / (double)pageSize);

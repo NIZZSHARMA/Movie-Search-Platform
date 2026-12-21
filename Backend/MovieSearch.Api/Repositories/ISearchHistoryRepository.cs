@@ -27,4 +27,8 @@ public interface ISearchHistoryRepository
     Task ClearAsync(
         long userId,
         CancellationToken cancellationToken = default);
+Task AddAsync(
+    long userId,
+    string queryText,
+    CancellationToken cancellationToken = default);
 }

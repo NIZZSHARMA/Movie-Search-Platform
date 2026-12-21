@@ -72,4 +72,20 @@ public class SearchHistoryRepository : ISearchHistoryRepository
             .Where(item => item.UserId == userId)
             .ExecuteDeleteAsync(cancellationToken);
     }
+    public async Task AddAsync(
+    long userId,
+    string queryText,
+    CancellationToken cancellationToken = default)
+{
+    var history = new UserSearchHistory
+    {
+        UserId = userId,
+        QueryText = queryText,
+        PerformedAt = DateTime.UtcNow
+    };
+
+    _context.UserSearchHistories.Add(history);
+
+    await _context.SaveChangesAsync(cancellationToken);
+}
 }

@@ -18,10 +18,21 @@ function formatQuery(queryText) {
       return `Structured Search: ${fields.join(', ')}`
     }
 
-    if (query?.search_type === 'name') {
-      return `Person Search: ${query.query}`
-    }
+   if (query?.search_type === 'name') {
+  return `Person Search: ${query.query}`
+}
 
+if (query?.search_type === 'exact-match') {
+  return `Exact Match: ${query.query}`
+}
+
+if (query?.search_type === 'best-match') {
+  return `Best Match: ${query.query}`
+}
+
+if (query?.search_type === 'word-to-words') {
+  return `Word-to-Words: ${query.query}`
+}
     return queryText
   } catch {
     return queryText
