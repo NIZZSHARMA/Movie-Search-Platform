@@ -10,6 +10,7 @@ import SearchPage from './pages/SearchPage'
 import BookmarksPage from './pages/BookmarksPage'
 import MyRatingsPage from './pages/MyRatingsPage'
 import SearchHistoryPage from './pages/SearchHistoryPage'
+import ProfilePage from './pages/ProfilePage'
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/bookmarks" element={<BookmarksPage />} />
         <Route path="/ratings" element={<MyRatingsPage />} />
         <Route path="/search-history" element={<SearchHistoryPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
     </>
   )
