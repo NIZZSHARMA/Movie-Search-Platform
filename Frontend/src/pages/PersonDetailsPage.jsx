@@ -173,12 +173,18 @@ export default function PersonDetailsPage() {
         </div>
       )}
 
-      {!loading && !error && person && (
-        <Filmography key={nconst} nconst={nconst} />
-        
-      )}
-      {!loading && !error && person && (
-  <CoPlayers key={nconst} nconst={nconst} />
+     {!loading && !error && person && (
+  <Filmography
+    key={`filmography-${nconst}`}
+    nconst={nconst}
+  />
+)}
+
+{!loading && !error && person && (
+  <CoPlayers
+    key={`coplayers-${nconst}`}
+    nconst={nconst}
+  />
 )}
     </Container>
   )
