@@ -321,10 +321,10 @@ public async Task<IActionResult> GetPersonWords(
     var person = await _repository.GetByIdAsync(
         nconst, cancellationToken);
 
-    if (person is null)
-    {
-        return NotFound();
-    }
+    if (person is null || string.IsNullOrWhiteSpace(person.PrimaryName))
+{
+    return NotFound();
+}
 
     var words = await _repository.GetPersonWordsAsync(
         person.PrimaryName, limit, cancellationToken);
