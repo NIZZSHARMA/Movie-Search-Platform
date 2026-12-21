@@ -136,4 +136,45 @@ public class TitleRepository : ITitleRepository
                 rating => rating.Tconst == tconst,
                 cancellationToken);
     }
+    public Task<List<PopularActorRow>> GetPopularActorsAsync(
+    string tconst,
+    CancellationToken cancellationToken = default)
+{
+    return _context.Database
+        .SqlQuery<PopularActorRow>($"""
+            SELECT
+                nconst AS "Nconst",
+                primary_name AS "PrimaryName",
+                weighted_rating AS "WeightedRating",
+                total_votes AS "TotalVotes",
+                rated_title_count AS "RatedTitleCount"
+            FROM movie.popular_actors({tconst})
+            ORDER BY
+                weighted_rating DESC NULLS LAST,
+                total_votes DESC NULLS LAST,
+                nconst
+            """)
+        .ToListAsync(cancellationToken);
+}
+
+public Task<List<SimilarTitleRow>> GetSimilarTitlesAsync(
+    string tconst,
+    int limit,
+    CancellationToken cancellationToken = default)
+{
+    return _context.Database
+        .SqlQuery<SimilarTitleRow>($"""
+            SELECT
+                tconst AS "Tconst",
+                primary_title AS "PrimaryTitle",
+                shared_genre_count AS "SharedGenreCount",
+                similarity_score AS "SimilarityScore"
+            FROM movie.similar_by_genre({tconst}, {limit})
+            ORDER BY
+                similarity_score DESC,
+                shared_genre_count DESC,
+                tconst
+            """)
+        .ToListAsync(cancellationToken);
+}
 }

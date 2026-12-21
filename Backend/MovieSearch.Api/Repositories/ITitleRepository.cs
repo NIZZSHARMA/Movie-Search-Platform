@@ -43,4 +43,12 @@ public interface ITitleRepository
     Task<TitleRating?> GetRatingAsync(
         string tconst,
         CancellationToken cancellationToken = default);
+        Task<List<PopularActorRow>> GetPopularActorsAsync(
+    string tconst,
+    CancellationToken cancellationToken = default);
+
+Task<List<SimilarTitleRow>> GetSimilarTitlesAsync(
+    string tconst,
+    int limit,
+    CancellationToken cancellationToken = default);
 }

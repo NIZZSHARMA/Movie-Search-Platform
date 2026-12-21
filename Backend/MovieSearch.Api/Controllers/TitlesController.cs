@@ -229,7 +229,52 @@ public class TitlesController : ControllerBase
 
         return Ok(credit);
     }
+[HttpGet("{tconst}/popular-actors")]
+public async Task<IActionResult> GetPopularActors(
+    string tconst,
+    CancellationToken cancellationToken)
+{
+    var title = await _repository.GetByIdAsync(
+        tconst, cancellationToken);
 
+    if (title is null)
+    {
+        return NotFound();
+    }
+
+    var actors = await _repository.GetPopularActorsAsync(
+        tconst, cancellationToken);
+
+    return Ok(actors);
+}
+
+[HttpGet("{tconst}/similar")]
+public async Task<IActionResult> GetSimilarTitles(
+    string tconst,
+    [FromQuery] int limit = 10,
+    CancellationToken cancellationToken = default)
+{
+    if (limit < 1 || limit > 100)
+    {
+        return BadRequest(new
+        {
+            message = "Limit must be between 1 and 100."
+        });
+    }
+
+    var title = await _repository.GetByIdAsync(
+        tconst, cancellationToken);
+
+    if (title is null)
+    {
+        return NotFound();
+    }
+
+    var titles = await _repository.GetSimilarTitlesAsync(
+        tconst, limit, cancellationToken);
+
+    return Ok(titles);
+}
     private void AddCreditLinks(CreditDto credit)
     {
         credit.Url = Url.Action(
