@@ -36,4 +36,8 @@ public interface IPersonRepository
     Task<PersonRatingRow?> GetPersonRatingAsync(
     string nconst,
     CancellationToken cancellationToken = default);
+    Task<List<PersonWordRow>> GetPersonWordsAsync(
+    string personName,
+    int limit,
+    CancellationToken cancellationToken = default);
 }

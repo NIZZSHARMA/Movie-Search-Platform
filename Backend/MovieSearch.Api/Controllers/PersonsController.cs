@@ -304,4 +304,31 @@ public async Task<IActionResult> GetPersonRating(
 
     return Ok(rating);
 }
+[HttpGet("{nconst}/words")]
+public async Task<IActionResult> GetPersonWords(
+    string nconst,
+    [FromQuery] int limit = 10,
+    CancellationToken cancellationToken = default)
+{
+    if (limit < 1 || limit > 100)
+    {
+        return BadRequest(new
+        {
+            message = "Limit must be between 1 and 100."
+        });
+    }
+
+    var person = await _repository.GetByIdAsync(
+        nconst, cancellationToken);
+
+    if (person is null)
+    {
+        return NotFound();
+    }
+
+    var words = await _repository.GetPersonWordsAsync(
+        person.PrimaryName, limit, cancellationToken);
+
+    return Ok(words);
+}
 }

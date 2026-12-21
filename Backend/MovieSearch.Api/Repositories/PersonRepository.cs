@@ -116,4 +116,19 @@ public Task<PersonRatingRow?> GetPersonRatingAsync(
             """)
         .SingleOrDefaultAsync(cancellationToken);
 }
+public Task<List<PersonWordRow>> GetPersonWordsAsync(
+    string personName,
+    int limit,
+    CancellationToken cancellationToken = default)
+{
+    return _context.Database
+        .SqlQuery<PersonWordRow>($"""
+            SELECT
+                word AS "Word",
+                frequency AS "Frequency"
+            FROM movie.person_words({personName}, {limit})
+            ORDER BY frequency DESC, word COLLATE "C"
+            """)
+        .ToListAsync(cancellationToken);
+}
 }
