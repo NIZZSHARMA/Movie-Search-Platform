@@ -6,6 +6,7 @@ import { getPersonImage } from '../api/tmdbApi'
 import Filmography from '../components/Filmography'
 import {getPersonBookmark, addPersonBookmark, removePersonBookmark} from '../api/bookmarksApi'
 import CoPlayers from '../components/CoPlayers'
+import PersonRating from '../components/PersonRating'
 
 export default function PersonDetailsPage() {
   const { nconst } = useParams()
@@ -168,6 +169,7 @@ export default function PersonDetailsPage() {
           <p>
             <strong>Death year:</strong> {person.deathYear ?? 'N/A'}
           </p>
+          <PersonRating key={nconst} nconst={nconst} />
         </div>
       )}
 

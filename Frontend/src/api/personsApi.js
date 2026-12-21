@@ -15,3 +15,6 @@ export function getCoPlayers(nconst, page = 1, pageSize = 10) {
     `/api/persons/${nconst}/coplayers?page=${page}&pageSize=${pageSize}`
   )
 }
+export function getPersonRating(nconst) {
+  return apiGet(`/api/persons/${nconst}/rating`)
+}
