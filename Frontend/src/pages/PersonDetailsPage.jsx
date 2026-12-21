@@ -2,18 +2,16 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Container, Button, Alert, Spinner } from 'react-bootstrap'
 import { getPersonById } from '../api/personsApi'
+import { getPersonImage } from '../api/tmdbApi'
 import Filmography from '../components/Filmography'
-import {
-  getPersonBookmark,
-  addPersonBookmark,
-  removePersonBookmark
-} from '../api/bookmarksApi'
+import {getPersonBookmark, addPersonBookmark, removePersonBookmark} from '../api/bookmarksApi'
 
 export default function PersonDetailsPage() {
   const { nconst } = useParams()
   const [person, setPerson] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [personImage, setPersonImage] = useState(null)
 
   const user = JSON.parse(sessionStorage.getItem('user'))
   const userId = user?.userId
@@ -81,6 +79,25 @@ export default function PersonDetailsPage() {
     }
   }, [userId, nconst])
 
+  useEffect(() => {
+  let active = true
+
+  getPersonImage(nconst)
+    .then(image => {
+      if (active) {
+        setPersonImage(image)
+      }
+    })
+    .catch(() => {
+      if (active) {
+        setPersonImage(null)
+      }
+    })
+
+  return () => {
+    active = false
+  }
+}, [nconst])
   async function handleBookmark() {
     setBookmarkLoading(true)
     setBookmarkError('')
@@ -113,6 +130,16 @@ export default function PersonDetailsPage() {
       {!loading && !error && person && (
         <div>
           <h1>{person.primaryName}</h1>
+          {personImage && (
+  <div className="mb-3">
+    <img
+      src={personImage}
+      alt={person.primaryName}
+      width="200"
+      className="img-fluid rounded"
+    />
+  </div>
+)}
 
           {userId && (
             <Button
