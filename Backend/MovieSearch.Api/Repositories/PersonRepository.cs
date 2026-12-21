@@ -70,4 +70,34 @@ public class PersonRepository : IPersonRepository
             .Take(pageSize)
             .ToListAsync(cancellationToken);
     }
+    public Task<List<CoPlayerRow>> GetCoPlayersAsync(
+    string nconst,
+    int offset,
+    int pageSize,
+    CancellationToken cancellationToken = default)
+{
+    return _context.Database
+        .SqlQuery<CoPlayerRow>($"""
+            SELECT
+                nconst AS "Nconst",
+                primary_name AS "PrimaryName",
+                shared_title_count AS "SharedTitleCount"
+            FROM movie.find_coplayers({nconst})
+            ORDER BY shared_title_count DESC, nconst
+            LIMIT {pageSize}
+            OFFSET {offset}
+            """)
+        .ToListAsync(cancellationToken);
+}
+public Task<int> CountCoPlayersAsync(
+    string nconst,
+    CancellationToken cancellationToken = default)
+{
+    return _context.Database
+        .SqlQuery<int>($"""
+            SELECT COUNT(*)::integer AS "Value"
+            FROM movie.find_coplayers({nconst})
+            """)
+        .SingleAsync(cancellationToken);
+}
 }

@@ -25,4 +25,12 @@ public interface IPersonRepository
         int offset,
         int pageSize,
         CancellationToken cancellationToken = default);
+        Task<List<CoPlayerRow>> GetCoPlayersAsync(
+    string nconst,
+    int offset,
+    int pageSize,
+    CancellationToken cancellationToken = default);
+    Task<int> CountCoPlayersAsync(
+    string nconst,
+    CancellationToken cancellationToken = default);
 }

@@ -199,4 +199,86 @@ public class PersonsController : ControllerBase
             items
         });
     }
+    [HttpGet("{nconst}/coplayers")]
+public async Task<IActionResult> GetCoPlayers(
+    string nconst,
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 10,
+    CancellationToken cancellationToken = default)
+{
+    const int defaultPageSize = 10;
+    const int maximumPageSize = 100;
+
+    if (page < 1)
+    {
+        return BadRequest(new
+        {
+            message = "Page must be at least 1."
+        });
+    }
+
+    if (pageSize < 1 || pageSize > maximumPageSize)
+    {
+        pageSize = defaultPageSize;
+    }
+
+    var offset = ((long)page - 1) * pageSize;
+
+    if (offset > int.MaxValue)
+    {
+        return BadRequest(new
+        {
+            message = "Requested page is too large."
+        });
+    }
+
+    var person = await _repository.GetByIdAsync(
+        nconst, cancellationToken);
+
+    if (person is null)
+    {
+        return NotFound();
+    }
+
+    var totalCount = await _repository.CountCoPlayersAsync(
+        nconst, cancellationToken);
+
+    var totalPages = (int)Math.Ceiling(
+        totalCount / (double)pageSize);
+
+    var coPlayers = await _repository.GetCoPlayersAsync(
+        nconst, (int)offset, pageSize, cancellationToken);
+
+    var items = coPlayers.Select(coPlayer => new
+    {
+        url = Url.Action(
+            nameof(GetById),
+            new { nconst = coPlayer.Nconst }),
+        nconst = coPlayer.Nconst,
+        primaryName = coPlayer.PrimaryName,
+        sharedTitleCount = coPlayer.SharedTitleCount
+    });
+
+    return Ok(new
+    {
+        url = Url.Action(
+            nameof(GetCoPlayers),
+            new { nconst, page, pageSize }),
+        page,
+        pageSize,
+        totalCount,
+        totalPages,
+        previous = page > 1 && page - 1 <= totalPages
+            ? Url.Action(
+                nameof(GetCoPlayers),
+                new { nconst, page = page - 1, pageSize })
+            : null,
+        next = page < totalPages
+            ? Url.Action(
+                nameof(GetCoPlayers),
+                new { nconst, page = page + 1, pageSize })
+            : null,
+        items
+    });
+}
 }
