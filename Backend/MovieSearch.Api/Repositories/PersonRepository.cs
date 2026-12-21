@@ -100,4 +100,20 @@ public Task<int> CountCoPlayersAsync(
             """)
         .SingleAsync(cancellationToken);
 }
+public Task<PersonRatingRow?> GetPersonRatingAsync(
+    string nconst,
+    CancellationToken cancellationToken = default)
+{
+    return _context.Database
+        .SqlQuery<PersonRatingRow>($"""
+            SELECT
+                nconst AS "Nconst",
+                weighted_rating AS "WeightedRating",
+                total_votes AS "TotalVotes",
+                rated_title_count AS "RatedTitleCount"
+            FROM movie.person_rating
+            WHERE nconst = {nconst}
+            """)
+        .SingleOrDefaultAsync(cancellationToken);
+}
 }

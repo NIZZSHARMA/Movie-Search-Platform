@@ -281,4 +281,27 @@ public async Task<IActionResult> GetCoPlayers(
         items
     });
 }
+[HttpGet("{nconst}/rating")]
+public async Task<IActionResult> GetPersonRating(
+    string nconst,
+    CancellationToken cancellationToken)
+{
+    var person = await _repository.GetByIdAsync(
+        nconst, cancellationToken);
+
+    if (person is null)
+    {
+        return NotFound();
+    }
+
+    var rating = await _repository.GetPersonRatingAsync(
+        nconst, cancellationToken);
+
+    if (rating is null)
+    {
+        return NotFound();
+    }
+
+    return Ok(rating);
+}
 }

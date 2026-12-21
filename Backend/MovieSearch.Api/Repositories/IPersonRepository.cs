@@ -33,4 +33,7 @@ public interface IPersonRepository
     Task<int> CountCoPlayersAsync(
     string nconst,
     CancellationToken cancellationToken = default);
+    Task<PersonRatingRow?> GetPersonRatingAsync(
+    string nconst,
+    CancellationToken cancellationToken = default);
 }
