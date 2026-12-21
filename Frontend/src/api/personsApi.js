@@ -18,3 +18,6 @@ export function getCoPlayers(nconst, page = 1, pageSize = 10) {
 export function getPersonRating(nconst) {
   return apiGet(`/api/persons/${nconst}/rating`)
 }
+export function getPersonWords(nconst, limit = 10) {
+  return apiGet(`/api/persons/${nconst}/words?limit=${limit}`)
+}

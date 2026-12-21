@@ -7,7 +7,7 @@ import Filmography from '../components/Filmography'
 import {getPersonBookmark, addPersonBookmark, removePersonBookmark} from '../api/bookmarksApi'
 import CoPlayers from '../components/CoPlayers'
 import PersonRating from '../components/PersonRating'
-
+import PersonWords from '../components/PersonWords'
 export default function PersonDetailsPage() {
   const { nconst } = useParams()
   const [person, setPerson] = useState(null)
@@ -183,6 +183,12 @@ export default function PersonDetailsPage() {
 {!loading && !error && person && (
   <CoPlayers
     key={`coplayers-${nconst}`}
+    nconst={nconst}
+  />
+)}
+{!loading && !error && person && (
+  <PersonWords
+    key={`words-${nconst}`}
     nconst={nconst}
   />
 )}
