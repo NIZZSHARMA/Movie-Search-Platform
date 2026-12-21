@@ -10,3 +10,8 @@ export function getPersonById(nconst) {
 export function getPersonTitles(nconst, page = 1, pageSize = 10) {
   return apiGet(`/api/persons/${nconst}/titles?page=${page}&pageSize=${pageSize}`)
 }
+export function getCoPlayers(nconst, page = 1, pageSize = 10) {
+  return apiGet(
+    `/api/persons/${nconst}/coplayers?page=${page}&pageSize=${pageSize}`
+  )
+}

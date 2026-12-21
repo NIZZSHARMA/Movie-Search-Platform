@@ -5,6 +5,7 @@ import { getPersonById } from '../api/personsApi'
 import { getPersonImage } from '../api/tmdbApi'
 import Filmography from '../components/Filmography'
 import {getPersonBookmark, addPersonBookmark, removePersonBookmark} from '../api/bookmarksApi'
+import CoPlayers from '../components/CoPlayers'
 
 export default function PersonDetailsPage() {
   const { nconst } = useParams()
@@ -172,7 +173,11 @@ export default function PersonDetailsPage() {
 
       {!loading && !error && person && (
         <Filmography key={nconst} nconst={nconst} />
+        
       )}
+      {!loading && !error && person && (
+  <CoPlayers key={nconst} nconst={nconst} />
+)}
     </Container>
   )
 }
